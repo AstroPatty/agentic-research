@@ -14,11 +14,15 @@ alcf-ai agent configure opencode                        # or: pi | claude | code
 opencode
 ```
 
-And select the `inkling-bf16`, `muse-spark-bf16` or `nemotron-3-ultra` models from the **Minerva** cluster. It is the only cluster offering Chat Completions, Responses and Anthropic Messages APIs with 1M-token context models.
+And select the `Mistral 4 Large`, `Muse Spark Open` or `Inlking 2 Small` or `Ergo` models from the **Minerva** cluster. It is the only cluster offering Chat Completions, Responses and Anthropic Messages APIs with 1M-token context models.
 
 This can be done on your local machine, directly at NERSC or at CC-IN2P3.
 
 Stuck? Send a direct message to **Patrick Wells** on the Discovery Alliance Slack workspace (see section 5).
+
+## Overview of Available Modles
+
+The ALCF Inference service hosts a wide variety of powerful, open weight models. These include state-of-the-art 
 
 ## 1. Get access
 
@@ -32,18 +36,28 @@ If you have a NERSC account, you have access. The service accepts Globus logins 
 
 To hear about maintenance and new models, join the [service mailing list](https://mailman.cels.anl.gov/mailman3/lists/inference-service-notify.lists.alcf.anl.gov/).
 
-## 2. Install and authenticate
+## 2. Install uv or pipx
+
+Your coding agent will have to request a token at the beginning of every session. This can be done automatically by installing the `alcf-tokens` and `alcf-ai` command-line interfaces in a place where the agent can always access it. 
+
+The easiest ways to do this are with `uv` or `pipx`:
+
+[pipx installation instructions](https://pipx.pypa.io/latest/how-to/install-pipx.html)
+[uv installation instructions](https://docs.astral.sh/uv/getting-started/installation/)
+
+
+## 3. Install and authenticate
 
 Install two small CLIs (Python 3.10+). `alcf-tokens` handles Globus tokens, and `alcf-ai` handles model discovery and agent setup. They work the same on a laptop and on a Perlmutter or a CC-IN2P3 node.
 
 ```bash
 # pick one
-uv tool install alcf-tokens && uv tool install alcf-ai
-pipx install alcf-ai alcf-tokens
-pip install alcf-ai alcf-tokens        # inside an activated env
+uv tool install alcf-tokens && uv tool install alcf-ai # with uv
+pipx install alcf-ai alcf-tokens # with pipx
+pip install alcf-ai alcf-tokens        # inside an activated env, not recommended
 ```
 
-Prefer `uv tool` or `pipx`. They put both CLIs on your `PATH` in every shell, so the agent configuration from section 4 can call `alcf-tokens` to refresh tokens automatically and you never have to refresh them by hand. With a plain `pip` install, the CLIs exist only while that env is active, and an agent started from another shell cannot refresh its token.
+Prefer `uv tool` or `pipx`. With a plain `pip` install, the CLIs will only be available in one python environemtn and the agent will not be able to refresh its own tokens.
 
 Log in once, then verify:
 
@@ -66,40 +80,65 @@ On Perlmutter, `$HOME` is shared across login nodes, so a single login covers al
 
 ## 3. Pick a cluster and model
 
+The ALCF Inference Service hosts several clusters that are running models. Each has its own API endpoint and sets of models. 
+
 The recommendation is to use the Minerva cluster with `inkling-bf16` or `nemotron-3-ultra`. Both support tool calling and reasoning, have 1M-token context, speak all three API protocols, and stay hot so there is no cold start. The table lists only models with tool calling that suit agent work.
 
-| Model | Cluster | Base URL path | APIs | Context (tokens) | Input | Always hot |
-| --- | --- | --- | --- | --- | --- | --- |
-| `inkling-bf16` | Minerva | `/minerva/api/v1` | chat, responses, messages | 1,048,576 | text, image | yes |
-| `nemotron-3-ultra` | Minerva | `/minerva/api/v1` | chat, responses, messages | 1,048,576 | text | yes |
-| `muse-spark-bf16` | Minerva | `/minerva/api/v1` | chat, responses, messages | 1,048,576 | text, image | no |
-| `gpt-oss-120b` | Minerva | `/minerva/api/v1` | chat, responses, messages | 131,072 | text | no |
+| Model | Id | Cluster | Base URL path | APIs | Context (tokens) | Input | Always hot |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Mistral Large 4 "Le Chonk" | `mistral-large-4-nvfp4-bf16` | Minerva | `/minerva/api/v1` | chat, responses, messages | 1,048,576 | text, image | yes |
+| Meta Muse Spark Open | `muse-spark-bf16` | Minerva | `/minerva/api/v1` | chat, responses, messages | 1,048,576 | text, image | no |
+| AWS Ergo | `ergo` | Minerva | `/minerva/api/v1` | chat, responses, messages | 1,048,576 | text, image | yes |
+| Thinking Machines Inkling 2 Small | `inking-2-small` | Minerva | `/minerva/api/v1` | chat, responses, messages | 1,048,576 | text, image | yes |
 
 All paths sit under `https://inference-api.alcf.anl.gov/resource_server`. The full list of models is on [Available Models](https://docs.alcf.anl.gov/services/inference-endpoints/models/).
 
 ## 4. Configure your agent
 
-The recommended route is `alcf-ai agent configure <agent>`. It writes the config, and when `alcf-tokens` is on your `PATH` it wires up automatic token refresh. Installing with `uv tool` or `pipx` (section 2) guarantees this. If neither CLI is on `PATH`, it embeds a token that expires after 48 h. You can re-run it at any time.
+The recommended route is `alcf-ai agent configure <agent>`. It writes the config, and when `alcf-tokens` is on your `PATH` it wires up automatic token refresh. Installing with `uv tool` or `pipx` (section 2+3) guarantees this. If neither CLI is on `PATH`, it embeds a token that expires after 48 h. You can re-run it at any time.
 
 > [!WARNING]
-> Proprietary harnesses (Claude Code and Codex) have limited support for third-party models. Pointing them at ALCF may stop you from using their first-party models (Claude, GPT) in that harness until you undo the change. Prefer OpenCode or Pi for ALCF models. If you do use Claude Code, the `claude-alcf` wrapper in the manual configuration below leaves your normal `claude` setup untouched.
+> Proprietary harnesses (Claude Code and Codex) have limited support for third-party models. Pointing them at ALCF will prevent you from using their first-party models (Claude, GPT) during uer session. Prefer OpenCode or Pi for ALCF models. If you do use Claude Code, the `claude-alcf` wrapper in the manual configuration below leaves your normal `claude` setup untouched.
 
 ```bash
 alcf-ai agent configure opencode  # also: pi | claude | codex
 alcf-ai agent configure opencode --include-experimental  # add non-whitelisted models
 ```
 
-The defaults are model `inkling-bf16` and cluster `minerva`.  
+The defaults are model `mistral-4-large` and cluster `minerva`.  
 
 To override the default model and cluster, use the `-m` and `-c` options. This is useful for Claude Code configuration which only specifies one model at a time.
 
 ```bash
-alcf-ai agent configure claude -m nemotron-3-ultra -c minerva
+alcf-ai agent configure claude -m ergo -c minerva
 ```
+### Proprietary vs. Open Source Agents
+
+Open source coding agents (e.g. OpenCode, Pi) have robust support many models. Each model can have its own API endpoint, so you can mix and match many different providers in a single session. Proprietary coding agents (e.g. Claude Code, Codex) are intended to be used with properitary APIs. Models from different providers cannot be used in the same session. As a result, `alcf-ai agent configure ...` handles each type differently.
+
+**Open source agents**: Models from the ALCF are availble along with any other configured models. Use `/models` to see the available models.
+**Proprietary agents**: ALCF configuration is installed as a *profile*, which allows you to select which provider to use *when you launch the agent*
+
+For example, to launch Claude or Codex while using the ALCF inference service:
+
+```bash
+alcf-ai agent run claude
+codex --profile alcf
+claude --settings ~/.claude/profiles/alcf.json
+```
+
+When you launch Claude or Codex this way, the only models available to you during the session will be ALCF models. Other claude/codex sessions will be unaffected.
+
+When you run `alcf-ai agent configure ...`, the command will print out the path to the ALCF profile configuration. You can edit this configuration to specifically select which models you would like to use.
+
+We recommend exploring open source harnesses for you work with the ALCF inference services. They give a lot of flexibility that first-party harnesses do not.
+
 
 **Want to configure your harnesses manually?** You can skip this if you ran `alcf-ai agent configure` above. It already writes these settings for you.
 <details>
 <summary>Click to expand the manual configurations</summary>
+
+
 
 ### OpenCode
 
@@ -203,6 +242,11 @@ The ALCF example also sets `approval_policy = "never"` and `sandbox_mode = "dang
 Any client that speaks the OpenAI API can use the base URLs in section 3. If a harness sends requests the service rejects, put a translating shim in front of it: [alcf-proxy](https://alcf-proxy.readthedocs.io/en/latest) or [llm-rosetta](https://samf.sh/posts/2026/06/27).
 
 </details>
+
+## 5. Use the Model in your Agent
+
+Once the model is configured, you can use it as you would any other model in your coding agent of choice. 
+
 
 ## 5. Known issues and troubleshooting
 
