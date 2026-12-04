@@ -14,15 +14,27 @@ alcf-ai agent configure opencode                        # or: pi | claude | code
 opencode
 ```
 
-And select the `Mistral 4 Large`, `Muse Spark Open` or `Inlking 2 Small` or `Ergo` models from the **Minerva** cluster. It is the only cluster offering Chat Completions, Responses and Anthropic Messages APIs with 1M-token context models.
+And select the `Mistral 4 Large`, `Muse Spark Open` or `Inkling 2 Small` or `Ergo` models from the **Minerva** cluster. It is the only cluster offering Chat Completions, Responses and Anthropic Messages APIs with 1M-token context models.
 
 This can be done on your local machine, directly at NERSC or at CC-IN2P3.
 
 Stuck? Send a direct message to **Patrick Wells** on the Discovery Alliance Slack workspace (see section 5).
 
-## Overview of Available Modles
 
-The ALCF Inference service hosts a wide variety of powerful, open weight models. These include state-of-the-art 
+## Overview of Available Models
+
+The ALCF Inference service hosts a wide variety of open weight models. These include powerful trillion-parameter models that are capable of large, complex tasks, as well as smaller models more suited for particular types of workflows. A full list of models can be found [here](https://docs.alcf.anl.gov/services/inference-endpoints/models/). A few examples:
+
+
+| Name | Parameters | Cluster | APIs | Context (tokens) | Input | Always hot |
+| --- | --- | --- | --- | --- | --- | --- |
+| [Mistral 4 Large "Le Chonk"](https://mistral.ai/news/mistral-large-4/) | 1T (52B active) | Minerva, Tara | chat, responses, messages | 1,048,576 | text, image | yes |
+| [Meta Muse Spark Open](https://research.meta.ai/blog/muse-spark-open) | 816B (42B active) | Minerva, Tara | chat, responses, messages | 1,048,576 | text, image | yes |
+| [AWS Ergo](https://huggingface.co/Amazon-FMR/Ergo) | 1.1T (55B active) | Minerva | chat, responses, messages | 1,048,576 | text | yes |
+| [Inkling 2 Small](https://thinkingmachines.ai/model-card/inkling-2-small/) | 594B (17B active) | Minerva, Tara | chat, responses, messages | 1,048,576 | text, image | yes |
+
+All four models are always hot on Minerva. The Tara replicas of Mistral 4 Large, Muse Spark Open and Inkling 2 Small are on-demand, so expect a cold start there.
+
 
 ## 1. Get access
 
@@ -77,21 +89,6 @@ alcf-tokens get-token inference     # prints a bearer token for curl or other cl
 On Perlmutter, `$HOME` is shared across login nodes, so a single login covers all of them. No browser opens there. Check on first use that the login prints a URL you can open on your laptop.
 
 **Rule for agents:** have the agent fetch a fresh token through a helper command rather than storing a token string. A copied token stops working after 48 h, often in the middle of a session. This is handled by `alcf-ai agent configure`.
-
-## 3. Pick a cluster and model
-
-The ALCF Inference Service hosts several clusters that are running models. Each has its own API endpoint and sets of models. 
-
-The recommendation is to use the Minerva cluster with `inkling-bf16` or `nemotron-3-ultra`. Both support tool calling and reasoning, have 1M-token context, speak all three API protocols, and stay hot so there is no cold start. The table lists only models with tool calling that suit agent work.
-
-| Model | Id | Cluster | Base URL path | APIs | Context (tokens) | Input | Always hot |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Mistral Large 4 "Le Chonk" | `mistral-large-4-nvfp4-bf16` | Minerva | `/minerva/api/v1` | chat, responses, messages | 1,048,576 | text, image | yes |
-| Meta Muse Spark Open | `muse-spark-bf16` | Minerva | `/minerva/api/v1` | chat, responses, messages | 1,048,576 | text, image | no |
-| AWS Ergo | `ergo` | Minerva | `/minerva/api/v1` | chat, responses, messages | 1,048,576 | text, image | yes |
-| Thinking Machines Inkling 2 Small | `inking-2-small` | Minerva | `/minerva/api/v1` | chat, responses, messages | 1,048,576 | text, image | yes |
-
-All paths sit under `https://inference-api.alcf.anl.gov/resource_server`. The full list of models is on [Available Models](https://docs.alcf.anl.gov/services/inference-endpoints/models/).
 
 ## 4. Configure your agent
 
@@ -242,10 +239,6 @@ The ALCF example also sets `approval_policy = "never"` and `sandbox_mode = "dang
 Any client that speaks the OpenAI API can use the base URLs in section 3. If a harness sends requests the service rejects, put a translating shim in front of it: [alcf-proxy](https://alcf-proxy.readthedocs.io/en/latest) or [llm-rosetta](https://samf.sh/posts/2026/06/27).
 
 </details>
-
-## 5. Use the Model in your Agent
-
-Once the model is configured, you can use it as you would any other model in your coding agent of choice. 
 
 
 ## 5. Known issues and troubleshooting
