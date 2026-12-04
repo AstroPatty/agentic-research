@@ -152,8 +152,10 @@ OpenCode has first-class support for custom providers. Add this to `~/.config/op
         "apiKey": "{env:ALCF_AI_TOKEN}"
       },
       "models": {
-        "inkling-bf16":     { "name": "inkling-bf16",     "timeout": false, "limit": { "context": 1048576, "output": 0 } },
-        "nemotron-3-ultra": { "name": "nemotron-3-ultra", "timeout": false, "limit": { "context": 1048576, "output": 0 } }
+        "mistral-large-4-nvfp4": { "name": "mistral-large-4-nvfp4", "timeout": false, "limit": { "context": 1048576, "output": 0 } },
+        "muse-spark-bf16":       { "name": "muse-spark-bf16",       "timeout": false, "limit": { "context": 1048576, "output": 0 } },
+        "ergo":                  { "name": "ergo",                  "timeout": false, "limit": { "context": 1048576, "output": 0 } },
+        "inkling-2-small":       { "name": "inkling-2-small",       "timeout": false, "limit": { "context": 1048576, "output": 0 } }
       }
     }
   }
@@ -178,7 +180,12 @@ Pi runs a shell command to obtain the key (the `!` prefix), so tokens never go s
       "api": "openai-completions",
       "apiKey": "!alcf-tokens get-token inference",
       "compat": { "supportsDeveloperRole": false, "supportsReasoningEffort": false },
-      "models": [{ "id": "inkling-bf16" }, { "id": "nemotron-3-ultra" }]
+      "models": [
+        { "id": "mistral-large-4-nvfp4" },
+        { "id": "muse-spark-bf16" },
+        { "id": "ergo" },
+        { "id": "inkling-2-small" }
+      ]
     }
   }
 }
@@ -194,15 +201,15 @@ cat > ~/.local/bin/claude-alcf <<'EOF'
 #!/usr/bin/env bash
 export ANTHROPIC_BASE_URL="https://inference-api.alcf.anl.gov/resource_server/minerva/api/v1"
 export ANTHROPIC_AUTH_TOKEN="$(alcf-tokens get-token inference)"
-export ANTHROPIC_DEFAULT_OPUS_MODEL="${ALCF_MODEL:-inkling-bf16}"
-export ANTHROPIC_DEFAULT_SONNET_MODEL="${ALCF_MODEL:-inkling-bf16}"
-export ANTHROPIC_DEFAULT_HAIKU_MODEL="${ALCF_MODEL:-inkling-bf16}"
+export ANTHROPIC_DEFAULT_OPUS_MODEL="${ALCF_MODEL:-mistral-large-4-nvfp4}"
+export ANTHROPIC_DEFAULT_SONNET_MODEL="${ALCF_MODEL:-mistral-large-4-nvfp4}"
+export ANTHROPIC_DEFAULT_HAIKU_MODEL="${ALCF_MODEL:-mistral-large-4-nvfp4}"
 exec claude "$@"
 EOF
 chmod +x ~/.local/bin/claude-alcf
 
-claude-alcf                              # inkling-bf16
-ALCF_MODEL=nemotron-3-ultra claude-alcf  # switch model
+claude-alcf                             # mistral-large-4-nvfp4
+ALCF_MODEL=muse-spark-bf16 claude-alcf  # switch model
 ```
 
 This wrapper is equivalent to the `env` block in `~/.claude/settings.json` that the ALCF docs show. Those docs hard-code `ANTHROPIC_AUTH_TOKEN`, which expires after 48 h, and the settings file applies to every Claude Code session. A session that outlives 48 h still needs a restart.
@@ -218,8 +225,8 @@ Codex takes the most setup, so use it only if you need it specifically.
 ```toml
 # ~/.codex/config.toml
 model_provider = "alcf_minerva"
-model = "inkling-bf16"
-model_catalog_json = "~/.codex/catalogs/inkling.json"
+model = "mistral-large-4-nvfp4"
+model_catalog_json = "~/.codex/catalogs/alcf.json"
 
 [model_providers.alcf_minerva]
 name = "ALCF Inference Service (Minerva)"
@@ -236,7 +243,7 @@ The ALCF example also sets `approval_policy = "never"` and `sandbox_mode = "dang
 
 ### Other harnesses
 
-Any client that speaks the OpenAI API can use the base URLs in section 3. If a harness sends requests the service rejects, put a translating shim in front of it: [alcf-proxy](https://alcf-proxy.readthedocs.io/en/latest) or [llm-rosetta](https://samf.sh/posts/2026/06/27).
+Any client that speaks the OpenAI API can use the Minerva base URL above. If a harness sends requests the service rejects, put a translating shim in front of it: [alcf-proxy](https://alcf-proxy.readthedocs.io/en/latest) or [llm-rosetta](https://samf.sh/posts/2026/06/27).
 
 </details>
 
