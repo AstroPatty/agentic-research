@@ -112,12 +112,12 @@ alcf-ai agent configure claude -m ergo -c minerva
 
 ### Using Open Source Agents
 
-If you use the `alcf-ai agent configure ...` command, no additional step is required. Simply launch your agent as you normally would. ALCF Inference models will be available via `/model` command.
+If you use the `alcf-ai agent configure ...` command, no additional step is required if working with an open source agent (e.g. Pi or OpenCode). Simply launch your agent as you normally would. ALCF Inference models will be available via `/model` command.
 
 
-### Proprietary vs. Open Source Agents
+### Using Proprietary Agents
 
-Proprietary coding agents (e.g. Claude Code, Codex) can only use one inference endpoint in a session. When launching, we have to inform the harness we want to use ALCF instead of its default one.
+Proprietary coding agents (e.g. Claude Code, Codex) can only use one inference endpoint in a session. When launching, we have to inform the harness we want to use the ALCF endpoint instead of its default one.
 
 For example, to launch Claude or Codex while using the ALCF inference service:
 
@@ -127,7 +127,7 @@ codex --profile alcf # launches codex with the profile written by "alcf-ai agent
 claude --settings ~/.claude/profiles/alcf.json # launches claude with the profile written by "alcf-ai agent configure.."
 ```
 
-When you launch Claude or Codex this way, the only models available to you during the session will be ALCF models. Other claude/codex sessions will be unaffected.
+When you launch Claude or Codex this way, the only models available to you during the session will be ALCF models. Other Claude/Codex sessions will be unaffected.
 
 We recommend exploring open source harnesses for you work with the ALCF inference services. They give a lot of flexibility that first-party harnesses do not.
 
