@@ -23,7 +23,7 @@ Stuck? Send a direct message to **Patrick Wells** on the Discovery Alliance Slac
 
 ## Overview of Available Models
 
-The ALCF Inference service hosts a wide variety of open weight models. These include powerful trillion-parameter models that are capable of large, complex tasks, as well as smaller models more suited for particular types of workflows. A full list of models can be found [here](https://docs.alcf.anl.gov/services/inference-endpoints/models/). A few examples:
+The ALCF Inference service hosts a wide variety of open weight models. These include powerful trillion-parameter models that are capable of large, complex tasks, as well as smaller models more suited for particular types of workflows. A full list of models can be found [here](https://docs.alcf.anl.gov/services/inference-endpoints/models/). A few examples:.
 
 
 | Name | Parameters | Cluster | APIs | Context (tokens) | Input | Always hot |
@@ -90,43 +90,44 @@ On Perlmutter, `$HOME` is shared across login nodes, so a single login covers al
 
 **Rule for agents:** have the agent fetch a fresh token through a helper command rather than storing a token string. A copied token stops working after 48 h, often in the middle of a session. This is handled by `alcf-ai agent configure`.
 
-## 4. Configure your agent
+## 4. Configure and launch your agent
 
-The recommended route is `alcf-ai agent configure <agent>`. It writes the config, and when `alcf-tokens` is on your `PATH` it wires up automatic token refresh. Installing with `uv tool` or `pipx` (section 2+3) guarantees this. If neither CLI is on `PATH`, it embeds a token that expires after 48 h. You can re-run it at any time.
+To configure your agent of choice, use  `alcf-ai agent configure <agent>`. It writes the config, and when `alcf-tokens` is on your `PATH` it wires up automatic token refresh. Installing with `uv tool` or `pipx` (section 2+3) guarantees this. If neither CLI is on `PATH`, it embeds a token that expires after 48 h. You can re-run it at any time.
 
 > [!WARNING]
-> Proprietary harnesses (Claude Code and Codex) have limited support for third-party models. Pointing them at ALCF will prevent you from using their first-party models (Claude, GPT) during uer session. Prefer OpenCode or Pi for ALCF models. If you do use Claude Code, the `claude-alcf` wrapper in the manual configuration below leaves your normal `claude` setup untouched.
+> Proprietary harnesses (Claude Code and Codex) have limited support for third-party models. Pointing them at ALCF will prevent you from using their first-party models (Claude, GPT) during uer session. Prefer OpenCode or Pi for ALCF models.
 
 ```bash
 alcf-ai agent configure opencode  # also: pi | claude | codex
 alcf-ai agent configure opencode --include-experimental  # add non-whitelisted models
 ```
 
-The defaults are model `mistral-4-large` and cluster `minerva`.  
+This command configures `claude` or `codex` to use a single model from the ALLCF Inference service. The default is currently `mistral-4-large` on the `minerva` cluster. When you run `alcf-ai agent configure ...`, the command will print out the path to the ALCF profile configuration. You can edit this configuration to specifically select which models you would like to use.
 
-To override the default model and cluster, use the `-m` and `-c` options. This is useful for Claude Code configuration which only specifies one model at a time.
+To override the default model and cluster, use the `-m` and `-c` options. This is useful for Claude Code configuration which only specifies one model at a time. You can see a list of all available models [here](https://docs.alcf.anl.gov/services/inference-endpoints/models/)
 
 ```bash
 alcf-ai agent configure claude -m ergo -c minerva
 ```
+
+### Using Open Source Agents
+
+If you use the `alcf-ai agent configure ...` command, no additional step is required. Simply launch your agent as you normally would. ALCF Inference models will be available via `/model` command.
+
+
 ### Proprietary vs. Open Source Agents
 
-Open source coding agents (e.g. OpenCode, Pi) have robust support for many models. Each model can have its own API endpoint, so you can mix and match many different providers in a single session. Proprietary coding agents (e.g. Claude Code, Codex) are intended to be used with properitary APIs. Models from different providers cannot be used in the same session. As a result, `alcf-ai agent configure ...` handles each type differently.
-
-**Open source agents**: Models from the ALCF are available along with any other configured models. Use `/models` to see the available models.
-**Proprietary agents**: ALCF configuration is installed as a *profile*, which allows you to select which provider to use *when you launch the agent*
+Proprietary coding agents (e.g. Claude Code, Codex) can only use one inference endpoint in a session. When launching, we have to inform the harness we want to use ALCF instead of its default one.
 
 For example, to launch Claude or Codex while using the ALCF inference service:
 
 ```bash
-alcf-ai agent run claude
-codex --profile alcf
-claude --settings ~/.claude/profiles/alcf.json
+alcf-ai agent run claude # launches claude with access to the default model/cluster shown above
+codex --profile alcf # launches codex with the profile written by "alcf-ai agent configure.."
+claude --settings ~/.claude/profiles/alcf.json # launches claude with the profile written by "alcf-ai agent configure.."
 ```
 
 When you launch Claude or Codex this way, the only models available to you during the session will be ALCF models. Other claude/codex sessions will be unaffected.
-
-When you run `alcf-ai agent configure ...`, the command will print out the path to the ALCF profile configuration. You can edit this configuration to specifically select which models you would like to use.
 
 We recommend exploring open source harnesses for you work with the ALCF inference services. They give a lot of flexibility that first-party harnesses do not.
 
