@@ -111,7 +111,7 @@ alcf-ai agent configure claude -m ergo -c minerva
 ```
 ### Proprietary vs. Open Source Agents
 
-Open source coding agents (e.g. OpenCode, Pi) have robust support many models. Each model can have its own API endpoint, so you can mix and match many different providers in a single session. Proprietary coding agents (e.g. Claude Code, Codex) are intended to be used with properitary APIs. Models from different providers cannot be used in the same session. As a result, `alcf-ai agent configure ...` handles each type differently.
+Open source coding agents (e.g. OpenCode, Pi) have robust support for many models. Each model can have its own API endpoint, so you can mix and match many different providers in a single session. Proprietary coding agents (e.g. Claude Code, Codex) are intended to be used with properitary APIs. Models from different providers cannot be used in the same session. As a result, `alcf-ai agent configure ...` handles each type differently.
 
 **Open source agents**: Models from the ALCF are availble along with any other configured models. Use `/models` to see the available models.
 **Proprietary agents**: ALCF configuration is installed as a *profile*, which allows you to select which provider to use *when you launch the agent*
