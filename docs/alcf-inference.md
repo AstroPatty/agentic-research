@@ -110,12 +110,12 @@ To override the default model and cluster, use the `-m` and `-c` options. This i
 alcf-ai agent configure claude -m ergo -c minerva
 ```
 
-### Using Open Source Agents
+### Launching Open Source Agents (Pi, OpenCode, etc.)
 
 If you use the `alcf-ai agent configure ...` command, no additional step is required if working with an open source agent (e.g. Pi or OpenCode). Simply launch your agent as you normally would. ALCF Inference models will be available via `/model` command.
 
 
-### Using Proprietary Agents
+### Launching Proprietary Agents (Claude, Codex)
 
 Proprietary coding agents (e.g. Claude Code, Codex) can only use one inference endpoint in a session. When launching, we have to inform the harness we want to use the ALCF endpoint instead of its default one.
 
