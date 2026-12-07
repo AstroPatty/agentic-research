@@ -69,7 +69,7 @@ pipx install alcf-ai alcf-tokens # with pipx
 pip install alcf-ai alcf-tokens        # inside an activated env, not recommended
 ```
 
-Prefer `uv tool` or `pipx`. With a plain `pip` install, the CLIs will only be available in one python environemtn and the agent will not be able to refresh its own tokens.
+Prefer `uv tool` or `pipx`. With a plain `pip` install, the CLIs will only be available in one python environment and the agent will not be able to refresh its own tokens.
 
 Log in once, then verify:
 
